@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "GA4Funnel"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "2f8182ef-7050-431c-864e-9d418a444fe3"
+  }
+}

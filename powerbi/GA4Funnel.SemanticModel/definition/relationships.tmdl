@@ -1,0 +1,8 @@
+relationship b75a86a4-1905-5ce0-91d2-2cbf698f82f1
+	fromColumn: Sessions.session_date
+	toColumn: Date.Date
+
+relationship 9badc780-593a-58d7-8137-aff0465c1dfa
+	fromColumn: Items.day
+	toColumn: Date.Date
+

@@ -1,0 +1,74 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 160,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 334.1847511806298,
+            "y": 16.934890822657849
+          },
+          "nodeIndex": "Date",
+          "nodeLineageTag": "17746b53-9792-5835-9445-342ce8a728b1",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 847.36163941535972,
+            "y": 349.12994172754685
+          },
+          "nodeIndex": "Funnel Steps",
+          "nodeLineageTag": "d3e8697b-534e-581f-909e-25c576788b58",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": -50
+          },
+          "nodeIndex": "Items",
+          "nodeLineageTag": "c1040e78-ca4b-5b02-bd02-75c5e88f7a27",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 618.36163941535983,
+            "y": -43.7401165449063
+          },
+          "nodeIndex": "Sessions",
+          "nodeLineageTag": "e47e5383-75c1-5146-b8a8-d89d49481b10",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 4
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

@@ -1,0 +1,5 @@
+expression DataFolder = "D:\Karthikeya\Projects\Data-Analytics\ga4-product-analytics\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 7eaab41f-bc1d-50fa-91f2-9b94a6731971
+
+	annotation PBI_ResultType = Text
+

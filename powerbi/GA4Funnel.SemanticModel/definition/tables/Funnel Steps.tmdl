@@ -1,0 +1,26 @@
+table 'Funnel Steps'
+	lineageTag: d3e8697b-534e-581f-909e-25c576788b58
+
+	column Order
+		dataType: int64
+		formatString: 0
+		lineageTag: 2272f946-b3ac-5cd9-b09f-6ecb7ede0cc9
+		summarizeBy: none
+		sourceColumn: Order
+
+	column Step
+		dataType: string
+		lineageTag: 812a7752-f589-5fff-b4f4-e3c46962f2ac
+		summarizeBy: none
+		sourceColumn: Step
+		sortByColumn: Order
+
+	partition 'Funnel Steps' = m
+		mode: import
+		source =
+				let
+				    T = #table(type table [Order = Int64.Type, Step = text], {{1, "Sessions"}, {2, "Viewed a product"}, {3, "Added to cart"},
+				        {4, "Began checkout"}, {5, "Entered payment"}, {6, "Purchased"}})
+				in
+				    T
+

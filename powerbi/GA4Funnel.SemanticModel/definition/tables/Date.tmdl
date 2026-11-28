@@ -1,0 +1,40 @@
+table Date
+	lineageTag: 17746b53-9792-5835-9445-342ce8a728b1
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: 4e4137de-a51b-5efb-ab31-a0cd034a0527
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Month
+		dataType: string
+		lineageTag: 39ee243c-337c-5ddd-8704-5fe58acbaf19
+		summarizeBy: none
+		sourceColumn: Month
+
+	column 'Week start'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 2299d5a0-f220-5821-ae48-928dc7821328
+		summarizeBy: none
+		sourceColumn: Week start
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Dates = List.Dates(#date(2020, 11, 1), Duration.Days(#date(2021, 1, 31) - #date(2020, 11, 1)) + 1, #duration(1, 0, 0, 0)),
+				    T = Table.FromList(Dates, Splitter.SplitByNothing(), type table [Date = date]),
+				    Month = Table.AddColumn(T, "Month", each Date.ToText([Date], "yyyy-MM"), type text),
+				    Week = Table.AddColumn(Month, "Week start", each Date.StartOfWeek([Date], Day.Monday), type date)
+				in
+				    Week
+

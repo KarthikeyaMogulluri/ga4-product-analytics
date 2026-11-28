@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merchandise Store Funnel</title>
+<style>
+:root { color-scheme: light; --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink-2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --axis:#c3c2b7; --ring:rgba(11,11,11,.10); --s1:#2a78d6; --s2:#eb6834; --wash:rgba(42,120,214,.10);
+  --q1:#cde2fb; --q2:#9ec5f4; --q3:#6da7ec; --q4:#3987e5; --q5:#256abf; --q6:#184f95; --q7:#0d366b; --neutral:#f0efec; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --page:#0d0d0d; --surface:#1a1a19;
+  --ink:#f0efec; --ink-2:#c3c2b7; --muted:#898781; --grid:#2c2c2a; --axis:#383835; --ring:rgba(255,255,255,.10);
+  --s1:#3987e5; --s2:#d95926; --wash:rgba(57,135,229,.14); --q1:#0d366b; --q2:#104281; --q3:#184f95; --q4:#256abf;
+  --q5:#3987e5; --q6:#6da7ec; --q7:#9ec5f4; --neutral:#383835; } }
+:root[data-theme="dark"] { color-scheme: dark; --page:#0d0d0d; --surface:#1a1a19; --ink:#f0efec; --ink-2:#c3c2b7; --muted:#898781;
+  --grid:#2c2c2a; --axis:#383835; --ring:rgba(255,255,255,.10); --s1:#3987e5; --s2:#d95926; --wash:rgba(57,135,229,.14);
+  --q1:#0d366b; --q2:#104281; --q3:#184f95; --q4:#256abf; --q5:#3987e5; --q6:#6da7ec; --q7:#9ec5f4; --neutral:#383835; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { max-width:1120px; margin:0 auto; padding:36px 16px 64px; }
+.kicker { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; }
+h1 { font-size:clamp(28px,4.6vw,44px); line-height:1.08; margin:0 0 12px; letter-spacing:-.02em; max-width:20ch; }
+.dek { color:var(--ink-2); max-width:66ch; margin:0 0 26px; font-size:16px; }
+h2 { font-size:21px; margin:0 0 4px; } .sub { color:var(--ink-2); margin:0 0 14px; max-width:72ch; }
+section { margin-top:40px; }
+.card { background:var(--surface); border:1px solid var(--ring); border-radius:14px; padding:18px; }
+.hero { display:flex; gap:28px; align-items:flex-end; flex-wrap:wrap; }
+.hero-num { font-size:clamp(60px,11vw,108px); font-weight:700; line-height:.9; letter-spacing:-.04em; }
+.hero-text { font-size:18px; max-width:38ch; padding-bottom:6px; }
+.tiles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:22px; }
+.tile { background:var(--surface); border:1px solid var(--ring); border-radius:10px; padding:12px 14px; }
+.tile .label { font-size:13px; color:var(--ink-2); } .tile .value { font-size:24px; font-weight:600; margin-top:2px; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px; align-items:center; }
+.chips .lead { font-size:13px; color:var(--ink-2); margin-right:4px; }
+.chip { font:inherit; font-size:13px; padding:5px 12px; border-radius:999px; cursor:pointer; border:1px solid var(--ring);
+  background:var(--surface); color:var(--ink); }
+.chip:hover { background:var(--wash); } .chip[aria-pressed="true"] { background:var(--ink); color:var(--page); border-color:var(--ink); }
+.chip:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start; }
+.callout { border-left:3px solid var(--s1); padding:4px 0 4px 12px; margin:14px 0 0; color:var(--ink); }
+svg { display:block; width:100%; height:auto; overflow:visible; }
+svg text { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; fill:var(--ink-2); }
+.legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; color:var(--ink-2); margin-top:8px; }
+.legend span { display:inline-flex; align-items:center; gap:6px; } .legend i { width:14px; height:10px; border-radius:2px; display:inline-block; }
+#tip { position:fixed; pointer-events:none; z-index:10; background:var(--surface); color:var(--ink); border:1px solid var(--ring);
+  border-radius:8px; padding:8px 10px; font-size:13px; box-shadow:0 6px 20px rgba(0,0,0,.18); display:none; min-width:150px; }
+#tip .v { font-size:17px; font-weight:650; } #tip .s { color:var(--ink-2); }
+details { margin-top:40px; } summary { cursor:pointer; color:var(--ink-2); }
+table { border-collapse:collapse; width:100%; font-size:13px; margin-top:10px; }
+th, td { text-align:right; padding:6px 8px; border-bottom:1px solid var(--grid); font-variant-numeric:tabular-nums; }
+th:first-child, td:first-child { text-align:left; } th { color:var(--ink-2); }
+footer { margin-top:44px; color:var(--muted); font-size:13px; max-width:80ch; }
+@media (max-width:820px) { .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); } .grid2 { grid-template-columns:1fr; } }
+</style></head>
+<body><main>
+<p class="kicker" id="kicker"></p>
+<h1>The usual funnel says this store loses its buyers. Many of them come back.</h1>
+<p class="dek">Three months of the Google Merchandise Store's Google Analytics 4 data. Measured one visit at a time, as this data
+usually is, a third of buyers look like abandoned carts. Following each shopper instead changes the numbers, when to send a reminder,
+and which fixes can even be tested.</p>
+<div class="card"><div class="hero"><div class="hero-num" id="heroNum"></div><div class="hero-text" id="heroText"></div></div>
+  <div class="tiles" id="tiles"></div></div>
+
+<section><h2>The usual funnel undercounts buyers</h2>
+  <p class="sub">The same question, "how many carts become a purchase?", measured two ways. Per visit is how this data is usually analysed;
+  per shopper follows each person across visits for 21 days.</p>
+  <div class="grid2">
+    <div class="card"><svg id="vsChart" role="img" aria-label="Cart to purchase, per visit versus per shopper"></svg>
+      <p class="callout" id="vsCallout"></p></div>
+    <div class="card"><h2 style="font-size:16px">On which visit do new shoppers first buy?</h2>
+      <svg id="visits" role="img" aria-label="Visit number of first purchase"></svg></div>
+  </div></section>
+
+<section><h2>When should the cart reminder go out?</h2>
+  <p class="sub">Shoppers who left with items in their cart and came back to buy within 21 days: how many were back on their own after each wait.
+  Drag the slider to choose when a reminder would be sent.</p>
+  <div class="card">
+    <label for="remind" style="font-size:13px;color:var(--ink-2)">Send the reminder after <b id="remindLabel" style="color:var(--ink)"></b></label>
+    <input id="remind" type="range" min="0" max="11" step="1" value="4" style="width:100%;margin:6px 0 4px">
+    <svg id="curve" role="img" aria-label="Share of returning shoppers back after each wait"></svg>
+    <p class="callout" id="remindCallout"></p></div></section>
+
+<section><h2>Which recommendations can actually be tested?</h2>
+  <p class="sub">An A/B test can only confirm a change bigger than its smallest detectable effect, which depends on traffic and test length.
+  Pick a recommendation and a test length.</p>
+  <div class="chips" id="testChips" role="group" aria-label="Recommendation"><span class="lead">Recommendation</span></div>
+  <div class="card">
+    <label for="weeks" style="font-size:13px;color:var(--ink-2)">Test length: <b id="weeksLabel" style="color:var(--ink)"></b></label>
+    <input id="weeks" type="range" min="1" max="26" step="1" value="4" style="width:100%;margin:6px 0 4px">
+    <svg id="power" role="img" aria-label="Smallest detectable change by test length"></svg>
+    <p class="callout" id="powerCallout"></p></div></section>
+
+<section><h2>The funnel</h2>
+  <p class="sub">Sessions that reached each step having passed every step before it. The red figure is how many were lost at that step.</p>
+  <div class="chips" id="devChips" role="group" aria-label="Device"><span class="lead">Device</span></div>
+  <div class="card"><svg id="funnel" role="img" aria-label="Checkout funnel"></svg></div></section>
+
+<section><h2>Who converts</h2>
+  <p class="sub">Share of sessions that purchased. Dot: the rate. Line: its 95% confidence interval; when two lines don't overlap, the difference is real.</p>
+  <div class="grid2">
+    <div class="card"><h2 style="font-size:16px">By device</h2><svg id="segDevice" role="img" aria-label="Conversion by device"></svg></div>
+    <div class="card"><h2 style="font-size:16px">New vs returning</h2><svg id="segNew" role="img" aria-label="Conversion new vs returning"></svg></div>
+    <div class="card"><h2 style="font-size:16px">By first-touch channel</h2><svg id="segChannel" role="img" aria-label="Conversion by channel"></svg></div>
+    <div class="card"><h2 style="font-size:16px">Top 10 countries by sessions</h2><svg id="segCountry" role="img" aria-label="Conversion by country"></svg></div>
+  </div>
+  <p class="callout" id="mobileCallout"></p></section>
+
+<section><h2>Three months, day by day</h2>
+  <p class="sub">Two separate charts, one scale each: how many came, and what share bought.</p>
+  <div class="card"><svg id="dailySessions" role="img" aria-label="Sessions per day"></svg>
+    <svg id="dailyConv" role="img" aria-label="Conversion per day" style="margin-top:18px"></svg></div></section>
+
+<section class="grid2">
+  <div><h2>Do new visitors come back?</h2><p class="sub">Share of each week's new users who visited again N weeks later.</p>
+    <div class="card"><svg id="cohorts" role="img" aria-label="Weekly retention of new users"></svg><div class="legend" id="cohortLegend"></div></div></div>
+  <div><h2>What sells</h2><p class="sub">Purchase revenue by product category.</p>
+    <div class="card"><svg id="cats" role="img" aria-label="Revenue by product category"></svg></div></div>
+</section>
+
+<section><h2>What the data can't tell us</h2><div class="card" id="quality"></div></section>
+<details><summary>Show the data as tables</summary><div id="tables"></div></details>
+<footer>Source: Google Analytics 4 obfuscated sample e-commerce dataset (bigquery-public-data.ga4_obfuscated_sample_ecommerce),
+Google Merchandise Store, Nov 2020 – Jan 2021. Session = user + ga_session_id. Channel = the user's first-touch source.
+Intervals: Wilson 95%. Comparisons are observational, not experiments.</footer>
+</main><div id="tip" role="status"></div>
+<script id="data" type="application/json">{"overview":{"sessions":360129,"users":270154,"purchasing_sessions":4848,"purchase_events":5692,"revenue_usd":362165.0,"first_day":"2020-11-01","last_day":"2021-01-31","engagement_rate":0.8888370556106284,"conversion":0.013461842839649126,"conversion_ci":[0.013090610658233868,0.013843454996277106],"revenue_per_session":1.0056535297074105,"aov":74.70400165016501,"page_views":1350428},"funnel":[{"step":"Viewed a product","open":77020,"closed":77020,"closed_share_of_sessions":0.2138678084797392,"step_conversion":0.2138678084797392,"drop_off":283109},{"step":"Added to cart","open":15188,"closed":15173,"closed_share_of_sessions":0.04213212487747446,"step_conversion":0.19700077901843677,"drop_off":61847},{"step":"Began checkout","open":11106,"closed":5959,"closed_share_of_sessions":0.01654684849040205,"step_conversion":0.3927370987939102,"drop_off":9214},{"step":"Entered payment","open":6815,"closed":3858,"closed_share_of_sessions":0.01071282790333464,"step_conversion":0.6474240644403423,"drop_off":2101},{"step":"Purchased","open":4848,"closed":2848,"closed_share_of_sessions":0.00790827731174107,"step_conversion":0.738206324520477,"drop_off":1010}],"funnel_by_device":{"desktop":[{"step":"Viewed a product","open":44819,"closed":44819,"closed_share_of_sessions":0.21450450364215906,"step_conversion":0.21450450364215906,"drop_off":164123},{"step":"Added to cart","open":8790,"closed":8780,"closed_share_of_sessions":0.04202123077217601,"step_conversion":0.1958990606662353,"drop_off":36039},{"step":"Began checkout","open":6392,"closed":3425,"closed_share_of_sessions":0.016392108814886428,"step_conversion":0.39009111617312076,"drop_off":5355},{"step":"Entered payment","open":3885,"closed":2196,"closed_share_of_sessions":0.010510093710216233,"step_conversion":0.6411678832116788,"drop_off":1229},{"step":"Purchased","open":2749,"closed":1606,"closed_share_of_sessions":0.00768634357860076,"step_conversion":0.7313296903460837,"drop_off":590}],"mobile":[{"step":"Viewed a product","open":30501,"closed":30501,"closed_share_of_sessions":0.21301812340678145,"step_conversion":0.21301812340678145,"drop_off":112684},{"step":"Added to cart","open":6077,"closed":6072,"closed_share_of_sessions":0.042406676677026224,"step_conversion":0.1990754401495033,"drop_off":24429},{"step":"Began checkout","open":4474,"closed":2404,"closed_share_of_sessions":0.01678946817054859,"step_conversion":0.3959156785243742,"drop_off":3668},{"step":"Entered payment","open":2778,"closed":1574,"closed_share_of_sessions":0.01099277158920278,"step_conversion":0.6547420965058236,"drop_off":830},{"step":"Purchased","open":1995,"closed":1180,"closed_share_of_sessions":0.008241086706009707,"step_conversion":0.7496823379923762,"drop_off":394}],"tablet":[{"step":"Viewed a product","open":1700,"closed":1700,"closed_share_of_sessions":0.2124468882779305,"step_conversion":0.2124468882779305,"drop_off":6302},{"step":"Added to cart","open":321,"closed":321,"closed_share_of_sessions":0.0401149712571857,"step_conversion":0.1888235294117647,"drop_off":1379},{"step":"Began checkout","open":240,"closed":130,"closed_share_of_sessions":0.016245938515371157,"step_conversion":0.40498442367601245,"drop_off":191},{"step":"Entered payment","open":152,"closed":88,"closed_share_of_sessions":0.010997250687328168,"step_conversion":0.676923076923077,"drop_off":42},{"step":"Purchased","open":104,"closed":62,"closed_share_of_sessions":0.007748062984253936,"step_conversion":0.7045454545454546,"drop_off":26}]},"device":[{"segment":"desktop","sessions":208942,"purchasing":2749,"conversion":0.013156761206459209,"ci":[0.012677047775769239,0.01365437647211108],"revenue_usd":208815.0,"revenue_per_session":0.9993921758191269,"cart_rate":0.04206909094389831,"checkout_to_purchase":0.42991239048811014,"engagement_rate":0.8892228465315734},{"segment":"mobile","sessions":143185,"purchasing":1995,"conversion":0.013933023710584209,"ci":[0.013338800350806784,0.014553328360988028],"revenue_usd":146768.0,"revenue_per_session":1.0250235709047735,"cart_rate":0.04244159653595,"checkout_to_purchase":0.4454626732230666,"engagement_rate":0.8882145476132276},{"segment":"tablet","sessions":8002,"purchasing":104,"conversion":0.012996750812296926,"ci":[0.01073844354008156,0.0157224347266081],"revenue_usd":6582.0,"revenue_per_session":0.8225443639090227,"cart_rate":0.0401149712571857,"checkout_to_purchase":0.43333333333333335,"engagement_rate":0.8899025243689078}],"channel":[{"segment":"Organic search","sessions":122841,"purchasing":1347,"conversion":0.01096539429017999,"ci":[0.010398121313718292,0.011563253416077444],"revenue_usd":104007.0,"revenue_per_session":0.8466798544459911,"cart_rate":0.03854576240831644,"checkout_to_purchase":0.3946056874816769,"engagement_rate":0.9241458470706034},{"segment":"Direct","sessions":83459,"purchasing":1079,"conversion":0.012928503816245102,"ci":[0.012184190465576306,0.013717654697577112],"revenue_usd":79650.0,"revenue_per_session":0.9543608238775926,"cart_rate":0.04208054254184689,"checkout_to_purchase":0.4286282306163022,"engagement_rate":0.8959968367701506},{"segment":"Unknown (obfuscated)","sessions":74687,"purchasing":1213,"conversion":0.016241112911216143,"ci":[0.015359138629867023,0.017172849870313433],"revenue_usd":85931.0,"revenue_per_session":1.150548288189377,"cart_rate":0.04624633470349592,"checkout_to_purchase":0.46867749419953597,"engagement_rate":0.852290224537068},{"segment":"Referral","sessions":63524,"purchasing":1056,"conversion":0.016623638309930105,"ci":[0.015658185961924274,0.017647551281948975],"revenue_usd":83521.0,"revenue_per_session":1.3147944084125684,"cart_rate":0.045998362823499776,"checkout_to_purchase":0.4793463458919655,"engagement_rate":0.8355267300547824},{"segment":"Paid search","sessions":15618,"purchasing":153,"conversion":0.009796388782174413,"ci":[0.00836774819185103,0.01146612337934708],"revenue_usd":9056.0,"revenue_per_session":0.579843770008964,"cart_rate":0.036176206940709436,"checkout_to_purchase":0.391304347826087,"engagement_rate":0.9644640799077987}],"new_vs_returning":[{"segment":"New users","sessions":261238,"purchasing":1780,"conversion":0.0068137101034305885,"ci":[0.006505420877917809,0.00713650408392184],"revenue_usd":121668.0,"revenue_per_session":0.46573622520460267,"cart_rate":0.03388863794700618,"checkout_to_purchase":0.2979578172079009,"engagement_rate":0.9994104992382425},{"segment":"Returning users","sessions":98891,"purchasing":3068,"conversion":0.03102405678979887,"ci":[0.029961495675120332,0.032123052928878855],"revenue_usd":240497.0,"revenue_per_session":2.4319402170066033,"cart_rate":0.06406043017059186,"checkout_to_purchase":0.5972330475448169,"engagement_rate":0.5967378224509814}],"country":[{"segment":"United States","sessions":158155,"purchasing":2117,"conversion":0.013385602731497581,"ci":[0.012830926711340927,0.013963917997486273],"revenue_usd":160573.0,"revenue_per_session":1.0152887989630426,"cart_rate":0.0426543580664538,"checkout_to_purchase":0.4322172315230706,"engagement_rate":0.8890645253074515},{"segment":"India","sessions":33769,"purchasing":449,"conversion":0.01329621842518286,"ci":[0.012128724278609745,0.014574435931634449],"revenue_usd":34986.0,"revenue_per_session":1.036038970653558,"cart_rate":0.04119162545529924,"checkout_to_purchase":0.4476570289132602,"engagement_rate":0.8884183718795344},{"segment":"Canada","sessions":26824,"purchasing":390,"conversion":0.01453921861019982,"ci":[0.013174684028924383,0.016042783842214383],"revenue_usd":32799.0,"revenue_per_session":1.2227482851178049,"cart_rate":0.04417685654637638,"checkout_to_purchase":0.4519119351100811,"engagement_rate":0.8922979421413659},{"segment":"United Kingdom","sessions":11327,"purchasing":151,"conversion":0.013330979076542774,"ci":[0.011377796331819477,0.015614161617711824],"revenue_usd":11458.0,"revenue_per_session":1.011565286483623,"cart_rate":0.041317206674318,"checkout_to_purchase":0.45180722891566266,"engagement_rate":0.8893793590535888},{"segment":"France","sessions":7162,"purchasing":102,"conversion":0.014241831890533371,"ci":[0.011746505105638393,0.017257987541812816],"revenue_usd":6650.0,"revenue_per_session":0.9285115889416364,"cart_rate":0.04063110862887462,"checkout_to_purchase":0.4811320754716981,"engagement_rate":0.8864842222842781},{"segment":"Spain","sessions":6667,"purchasing":99,"conversion":0.014849257537123144,"ci":[0.012212748528894746,0.01804454314476754],"revenue_usd":7681.0,"revenue_per_session":1.152092395380231,"cart_rate":0.04229788510574471,"checkout_to_purchase":0.43043478260869567,"engagement_rate":0.8923053847307635},{"segment":"Germany","sessions":6393,"purchasing":81,"conversion":0.012670107930549039,"ci":[0.010206282882200539,0.01571926137388984],"revenue_usd":5288.0,"revenue_per_session":0.8271547004536212,"cart_rate":0.03660253402158611,"checkout_to_purchase":0.43315508021390375,"engagement_rate":0.8916001877053027},{"segment":"China","sessions":6258,"purchasing":80,"conversion":0.01278363694471077,"ci":[0.010284011885452436,0.01588107028462354],"revenue_usd":6623.0,"revenue_per_session":1.0583253435602429,"cart_rate":0.04458293384467881,"checkout_to_purchase":0.43478260869565216,"engagement_rate":0.8906999041227229},{"segment":"Taiwan","sessions":6057,"purchasing":80,"conversion":0.013207858675912168,"ci":[0.010625681712266952,0.016407131684473195],"revenue_usd":4238.0,"revenue_per_session":0.699686313356447,"cart_rate":0.042760442463265644,"checkout_to_purchase":0.4371584699453552,"engagement_rate":0.888558692421991},{"segment":"Italy","sessions":4998,"purchasing":55,"conversion":0.011004401760704281,"ci":[0.008464521306266353,0.014295415753715715],"revenue_usd":4967.0,"revenue_per_session":0.993797519007603,"cart_rate":0.04221688675470188,"checkout_to_purchase":0.38461538461538464,"engagement_rate":0.8937575030012005}],"daily":[{"day":"2020-11-01","sessions":2625,"purchasing":13,"conversion":0.004952380952380952,"revenue_usd":773.0,"event":null},{"day":"2020-11-02","sessions":3726,"purchasing":40,"conversion":0.010735373054213635,"revenue_usd":4789.0,"event":null},{"day":"2020-11-03","sessions":5347,"purchasing":48,"conversion":0.008976996446605573,"revenue_usd":3497.0,"event":null},{"day":"2020-11-04","sessions":4325,"purchasing":28,"conversion":0.006473988439306359,"revenue_usd":2013.0,"event":null},{"day":"2020-11-05","sessions":3840,"purchasing":26,"conversion":0.0067708333333333336,"revenue_usd":1792.0,"event":null},{"day":"2020-11-06","sessions":3319,"purchasing":48,"conversion":0.014462187405845135,"revenue_usd":3438.0,"event":null},{"day":"2020-11-07","sessions":2271,"purchasing":28,"conversion":0.012329370321444297,"revenue_usd":2531.0,"event":null},{"day":"2020-11-08","sessions":2163,"purchasing":31,"conversion":0.014331946370781322,"revenue_usd":3760.0,"event":null},{"day":"2020-11-09","sessions":3271,"purchasing":43,"conversion":0.013145826964231121,"revenue_usd":2181.0,"event":null},{"day":"2020-11-10","sessions":3824,"purchasing":63,"conversion":0.01647489539748954,"revenue_usd":4014.0,"event":null},{"day":"2020-11-11","sessions":3809,"purchasing":63,"conversion":0.016539774218955108,"revenue_usd":4428.0,"event":null},{"day":"2020-11-12","sessions":3693,"purchasing":51,"conversion":0.01380991064175467,"revenue_usd":3349.0,"event":null},{"day":"2020-11-13","sessions":3338,"purchasing":69,"conversion":0.02067106051527861,"revenue_usd":5831.0,"event":null},{"day":"2020-11-14","sessions":2360,"purchasing":29,"conversion":0.01228813559322034,"revenue_usd":2338.0,"event":null},{"day":"2020-11-15","sessions":2213,"purchasing":23,"conversion":0.010393131495707185,"revenue_usd":1553.0,"event":null},{"day":"2020-11-16","sessions":3532,"purchasing":67,"conversion":0.018969422423556058,"revenue_usd":4976.0,"event":null},{"day":"2020-11-17","sessions":4063,"purchasing":85,"conversion":0.02092050209205021,"revenue_usd":6227.0,"event":null},{"day":"2020-11-18","sessions":4126,"purchasing":50,"conversion":0.012118274357731459,"revenue_usd":4575.0,"event":null},{"day":"2020-11-19","sessions":4189,"purchasing":47,"conversion":0.011219861542134162,"revenue_usd":6668.0,"event":null},{"day":"2020-11-20","sessions":4127,"purchasing":62,"conversion":0.015023019142234069,"revenue_usd":8174.0,"event":null},{"day":"2020-11-21","sessions":3190,"purchasing":34,"conversion":0.010658307210031349,"revenue_usd":4038.0,"event":null},{"day":"2020-11-22","sessions":2687,"purchasing":29,"conversion":0.010792705619650168,"revenue_usd":3428.0,"event":null},{"day":"2020-11-23","sessions":3960,"purchasing":64,"conversion":0.01616161616161616,"revenue_usd":8864.0,"event":null},{"day":"2020-11-24","sessions":4422,"purchasing":97,"conversion":0.02193577566711895,"revenue_usd":10097.0,"event":null},{"day":"2020-11-25","sessions":4604,"purchasing":85,"conversion":0.0184622067767159,"revenue_usd":8094.0,"event":null},{"day":"2020-11-26","sessions":4177,"purchasing":56,"conversion":0.01340675125688293,"revenue_usd":4449.0,"event":null},{"day":"2020-11-27","sessions":3977,"purchasing":89,"conversion":0.022378677395021373,"revenue_usd":6439.0,"event":"Black Friday"},{"day":"2020-11-28","sessions":3387,"purchasing":74,"conversion":0.021848243283141423,"revenue_usd":6092.0,"event":null},{"day":"2020-11-29","sessions":3253,"purchasing":50,"conversion":0.01537042729787888,"revenue_usd":3938.0,"event":null},{"day":"2020-11-30","sessions":4583,"purchasing":126,"conversion":0.027492908575169103,"revenue_usd":11944.0,"event":"Cyber Monday"},{"day":"2020-12-01","sessions":4983,"purchasing":99,"conversion":0.019867549668874173,"revenue_usd":6228.0,"event":null},{"day":"2020-12-02","sessions":4801,"purchasing":76,"conversion":0.01583003540928973,"revenue_usd":5218.0,"event":null},{"day":"2020-12-03","sessions":5182,"purchasing":86,"conversion":0.01659590891547665,"revenue_usd":4324.0,"event":null},{"day":"2020-12-04","sessions":4714,"purchasing":86,"conversion":0.01824352991090369,"revenue_usd":6509.0,"event":null},{"day":"2020-12-05","sessions":3498,"purchasing":76,"conversion":0.02172670097198399,"revenue_usd":6321.0,"event":null},{"day":"2020-12-06","sessions":3327,"purchasing":41,"conversion":0.0123234144875263,"revenue_usd":2498.0,"event":null},{"day":"2020-12-07","sessions":5451,"purchasing":94,"conversion":0.017244542285819116,"revenue_usd":8800.0,"event":null},{"day":"2020-12-08","sessions":7562,"purchasing":107,"conversion":0.01414969584765935,"revenue_usd":8197.0,"event":null},{"day":"2020-12-09","sessions":6282,"purchasing":133,"conversion":0.02117160140082776,"revenue_usd":10997.0,"event":null},{"day":"2020-12-10","sessions":5993,"purchasing":130,"conversion":0.021691973969631236,"revenue_usd":10893.0,"event":null},{"day":"2020-12-11","sessions":5607,"purchasing":145,"conversion":0.025860531478509006,"revenue_usd":10129.0,"event":null},{"day":"2020-12-12","sessions":4135,"purchasing":100,"conversion":0.02418379685610641,"revenue_usd":6284.0,"event":null},{"day":"2020-12-13","sessions":3699,"purchasing":63,"conversion":0.0170316301703163,"revenue_usd":4421.0,"event":null},{"day":"2020-12-14","sessions":5098,"purchasing":86,"conversion":0.016869360533542564,"revenue_usd":8569.0,"event":null},{"day":"2020-12-15","sessions":5741,"purchasing":119,"conversion":0.02072809615049643,"revenue_usd":10280.0,"event":null},{"day":"2020-12-16","sessions":5528,"purchasing":115,"conversion":0.020803183791606367,"revenue_usd":10877.0,"event":null},{"day":"2020-12-17","sessions":5345,"purchasing":94,"conversion":0.017586529466791394,"revenue_usd":6933.0,"event":null},{"day":"2020-12-18","sessions":4824,"purchasing":78,"conversion":0.01616915422885572,"revenue_usd":6759.0,"event":null},{"day":"2020-12-19","sessions":3587,"purchasing":39,"conversion":0.010872595483691107,"revenue_usd":2459.0,"event":null},{"day":"2020-12-20","sessions":3288,"purchasing":18,"conversion":0.005474452554744526,"revenue_usd":1399.0,"event":null},{"day":"2020-12-21","sessions":4006,"purchasing":50,"conversion":0.012481278082875686,"revenue_usd":3552.0,"event":null},{"day":"2020-12-22","sessions":3838,"purchasing":55,"conversion":0.0143303804064617,"revenue_usd":3107.0,"event":null},{"day":"2020-12-23","sessions":3443,"purchasing":53,"conversion":0.015393552134766193,"revenue_usd":4418.0,"event":null},{"day":"2020-12-24","sessions":2798,"purchasing":22,"conversion":0.007862759113652609,"revenue_usd":1192.0,"event":null},{"day":"2020-12-25","sessions":2645,"purchasing":17,"conversion":0.006427221172022685,"revenue_usd":552.0,"event":"Christmas"},{"day":"2020-12-26","sessions":2676,"purchasing":16,"conversion":0.005979073243647235,"revenue_usd":734.0,"event":null},{"day":"2020-12-27","sessions":2677,"purchasing":20,"conversion":0.007471049682480389,"revenue_usd":1161.0,"event":null},{"day":"2020-12-28","sessions":3356,"purchasing":33,"conversion":0.009833134684147794,"revenue_usd":2147.0,"event":null},{"day":"2020-12-29","sessions":3435,"purchasing":21,"conversion":0.00611353711790393,"revenue_usd":1368.0,"event":null},{"day":"2020-12-30","sessions":3213,"purchasing":21,"conversion":0.006535947712418301,"revenue_usd":1604.0,"event":null},{"day":"2020-12-31","sessions":2619,"purchasing":22,"conversion":0.008400152730049638,"revenue_usd":2595.0,"event":null},{"day":"2021-01-01","sessions":2308,"purchasing":12,"conversion":0.005199306759098787,"revenue_usd":975.0,"event":null},{"day":"2021-01-02","sessions":2728,"purchasing":14,"conversion":0.005131964809384164,"revenue_usd":1026.0,"event":null},{"day":"2021-01-03","sessions":2785,"purchasing":15,"conversion":0.005385996409335727,"revenue_usd":653.0,"event":null},{"day":"2021-01-04","sessions":3367,"purchasing":15,"conversion":0.004455004455004455,"revenue_usd":733.0,"event":null},{"day":"2021-01-05","sessions":4485,"purchasing":28,"conversion":0.006243032329988852,"revenue_usd":1167.0,"event":null},{"day":"2021-01-06","sessions":5995,"purchasing":27,"conversion":0.004503753127606339,"revenue_usd":1976.0,"event":null},{"day":"2021-01-07","sessions":4660,"purchasing":26,"conversion":0.005579399141630901,"revenue_usd":1480.0,"event":null},{"day":"2021-01-08","sessions":4262,"purchasing":33,"conversion":0.0077428437353355235,"revenue_usd":1671.0,"event":null},{"day":"2021-01-09","sessions":3258,"purchasing":18,"conversion":0.0055248618784530384,"revenue_usd":1363.0,"event":null},{"day":"2021-01-10","sessions":3002,"purchasing":15,"conversion":0.004996668887408394,"revenue_usd":1012.0,"event":null},{"day":"2021-01-11","sessions":3953,"purchasing":26,"conversion":0.0065772830761447005,"revenue_usd":1458.0,"event":null},{"day":"2021-01-12","sessions":4721,"purchasing":43,"conversion":0.00910823977970769,"revenue_usd":2547.0,"event":null},{"day":"2021-01-13","sessions":4570,"purchasing":35,"conversion":0.007658643326039387,"revenue_usd":1858.0,"event":null},{"day":"2021-01-14","sessions":4363,"purchasing":47,"conversion":0.010772404308961724,"revenue_usd":3274.0,"event":null},{"day":"2021-01-15","sessions":3935,"purchasing":38,"conversion":0.009656925031766201,"revenue_usd":2071.0,"event":null},{"day":"2021-01-16","sessions":3177,"purchasing":24,"conversion":0.007554296506137866,"revenue_usd":1461.0,"event":null},{"day":"2021-01-17","sessions":2988,"purchasing":14,"conversion":0.004685408299866131,"revenue_usd":481.0,"event":null},{"day":"2021-01-18","sessions":3610,"purchasing":18,"conversion":0.004986149584487534,"revenue_usd":1223.0,"event":null},{"day":"2021-01-19","sessions":4187,"purchasing":47,"conversion":0.011225220921901122,"revenue_usd":3756.0,"event":null},{"day":"2021-01-20","sessions":4805,"purchasing":95,"conversion":0.019771071800208116,"revenue_usd":6809.0,"event":null},{"day":"2021-01-21","sessions":4687,"purchasing":50,"conversion":0.010667804565820354,"revenue_usd":4225.0,"event":null},{"day":"2021-01-22","sessions":4089,"purchasing":89,"conversion":0.021765712888236734,"revenue_usd":5621.0,"event":null},{"day":"2021-01-23","sessions":3132,"purchasing":41,"conversion":0.013090676883780333,"revenue_usd":2600.0,"event":null},{"day":"2021-01-24","sessions":2968,"purchasing":35,"conversion":0.01179245283018868,"revenue_usd":2732.0,"event":null},{"day":"2021-01-25","sessions":3906,"purchasing":58,"conversion":0.014848950332821301,"revenue_usd":3027.0,"event":null},{"day":"2021-01-26","sessions":4089,"purchasing":49,"conversion":0.0119833700171191,"revenue_usd":1217.0,"event":null},{"day":"2021-01-27","sessions":4599,"purchasing":51,"conversion":0.011089367253750815,"revenue_usd":457.0,"event":null},{"day":"2021-01-28","sessions":4216,"purchasing":55,"conversion":0.013045540796963948,"revenue_usd":128.0,"event":null},{"day":"2021-01-29","sessions":3791,"purchasing":53,"conversion":0.013980480084410446,"revenue_usd":190.0,"event":null},{"day":"2021-01-30","sessions":2900,"purchasing":26,"conversion":0.00896551724137931,"revenue_usd":159.0,"event":null},{"day":"2021-01-31","sessions":2841,"purchasing":18,"conversion":0.006335797254487857,"revenue_usd":0.0,"event":null}],"cohorts":[{"cohort":"2020-11-02","users":16729,"retention":[1.0,0.0424,0.0196,0.0139,0.0117,0.0105,0.0067,0.0025,0.0016]},{"cohort":"2020-11-09","users":14811,"retention":[1.0,0.057,0.0238,0.0167,0.0176,0.0092,0.0046,0.0024,0.0036]},{"cohort":"2020-11-16","users":17100,"retention":[1.0,0.0523,0.0278,0.0196,0.0147,0.0054,0.0032,0.0034,0.003]},{"cohort":"2020-11-23","users":19295,"retention":[1.0,0.0467,0.022,0.0134,0.0061,0.0039,0.0041,0.004,0.0032]},{"cohort":"2020-11-30","users":21434,"retention":[1.0,0.0503,0.021,0.008,0.0055,0.0059,0.0042,0.0033,0.0034]},{"cohort":"2020-12-07","users":27970,"retention":[1.0,0.0314,0.0086,0.0063,0.0097,0.0052,0.0035,0.0034,null]},{"cohort":"2020-12-14","users":24476,"retention":[1.0,0.0277,0.0088,0.0116,0.0085,0.0054,0.0041,null,null]},{"cohort":"2020-12-21","users":17215,"retention":[1.0,0.0247,0.0112,0.0095,0.0056,0.004,null,null,null]},{"cohort":"2020-12-28","users":16463,"retention":[1.0,0.0237,0.0086,0.0058,0.0045,null,null,null,null]},{"cohort":"2021-01-04","users":22681,"retention":[1.0,0.0315,0.0122,0.0083,null,null,null,null,null]},{"cohort":"2021-01-11","users":21260,"retention":[1.0,0.036,0.0137,null,null,null,null,null,null]},{"cohort":"2021-01-18","users":20472,"retention":[1.0,0.0403,null,null,null,null,null,null,null]},{"cohort":"2021-01-25","users":19258,"retention":[1.0,null,null,null,null,null,null,null,null]}],"categories":[{"category":"Apparel","views":7426,"add_to_carts":1711,"units":5447,"revenue_usd":171727.0,"cart_per_view":0.23040667923511984},{"category":"New","views":2448,"add_to_carts":513,"units":2132,"revenue_usd":25813.0,"cart_per_view":0.20955882352941177},{"category":"Bags","views":5433,"add_to_carts":540,"units":1053,"revenue_usd":23860.0,"cart_per_view":0.09939260077305356},{"category":"Campus Collection","views":3685,"add_to_carts":1418,"units":2184,"revenue_usd":20061.0,"cart_per_view":0.3848032564450475},{"category":"Accessories","views":57,"add_to_carts":0,"units":2006,"revenue_usd":17815.0,"cart_per_view":0.0},{"category":"Uncategorized Items","views":0,"add_to_carts":0,"units":810,"revenue_usd":17394.0,"cart_per_view":null},{"category":"Shop by Brand","views":1160,"add_to_carts":357,"units":1198,"revenue_usd":16960.0,"cart_per_view":0.30775862068965515},{"category":"Drinkware","views":7809,"add_to_carts":2125,"units":1104,"revenue_usd":15807.0,"cart_per_view":0.272121910615956},{"category":"Lifestyle","views":5559,"add_to_carts":1011,"units":816,"revenue_usd":13423.0,"cart_per_view":0.18186724230976795},{"category":"Clearance","views":0,"add_to_carts":0,"units":906,"revenue_usd":11476.0,"cart_per_view":null},{"category":"Office","views":54,"add_to_carts":12,"units":2075,"revenue_usd":9078.0,"cart_per_view":0.2222222222222222},{"category":"(not set)","views":8603,"add_to_carts":1969,"units":594,"revenue_usd":7319.0,"cart_per_view":0.22887364872718818}],"mobile_vs_desktop":{"mobile":{"segment":"mobile","sessions":143185,"purchasing":1995,"conversion":0.013933023710584209,"ci":[0.013338800350806784,0.014553328360988028],"revenue_usd":146768.0,"revenue_per_session":1.0250235709047735,"cart_rate":0.04244159653595,"checkout_to_purchase":0.4454626732230666,"engagement_rate":0.8882145476132276},"desktop":{"segment":"desktop","sessions":208942,"purchasing":2749,"conversion":0.013156761206459209,"ci":[0.012677047775769239,0.01365437647211108],"revenue_usd":208815.0,"revenue_per_session":0.9993921758191269,"cart_rate":0.04206909094389831,"checkout_to_purchase":0.42991239048811014,"engagement_rate":0.8892228465315734},"test":{"p1":0.013156761206459209,"p2":0.013933023710584209,"diff":-0.0007762625041250002,"ci":[-0.001555574070861091,3.0490626110905514e-06],"z":-1.9626519359937957,"p_value":0.04968663153960331},"extra_orders":0.0,"extra_orders_ci":[0.0,0.4365800299690006],"extra_revenue_usd":0.0,"mobile_aov":73.56791979949875},"quality":{"sessions":360129,"purchases_without_begin_checkout":3,"purchases_without_add_to_cart":2000,"share_purchases_skipping_checkout":0.0006188118811881188,"unknown_channel_share":0.20738957429143445,"unknown_country_share":0.008002687925715507,"purchases_with_zero_revenue":402,"sessions_with_repeat_purchase_events":844,"purchases_without_add_to_cart_share":0.41254125412541254,"purchases_without_view_share":0.03094059405940594,"revenue_in_categories_never_viewed_share":0.16778327027698767},"journeys":{"session_vs_user":{"follow_up_days":21,"cart_to_purchase":{"per_session":0.18751646036344483,"per_user":0.21973591371837517,"understatement_points":0.032219453354930344,"understatement_relative":0.14662807189645136,"carting_users":9921,"buying_users":2180,"bought_same_visit":1492,"bought_later_visit":688},"view_to_cart":{"per_session":0.19700077901843677,"per_user":0.21291891320435563,"viewing_users":47295}},"return_curve":{"open_carts":8302,"hours":[1,3,6,12,24,48,72,120,168,240,336,504],"bought_by":[0.0031317754757889667,0.013611178029390509,0.021801975427607805,0.026017827029631416,0.035051794748253436,0.045410744398940016,0.04950614309804866,0.05601059985545652,0.06131052758371477,0.06528547337990846,0.06950132498193207,0.07371717658395567],"share_of_eventual_returners":[0.042483660130718956,0.184640522875817,0.2957516339869281,0.35294117647058826,0.4754901960784314,0.6160130718954249,0.6715686274509804,0.7598039215686275,0.8316993464052288,0.8856209150326798,0.94281045751634,1.0],"delay_hours":{"p25":5.177799532132016,"median":40.32387394239505,"p90":531.7197770476411},"later_buyers":688},"visits_to_purchase":{"buyers":3576,"cap":6,"distribution":[{"visit":1,"label":"1","buyers":1776,"share":0.4966442953020134},{"visit":2,"label":"2","buyers":730,"share":0.2041387024608501},{"visit":3,"label":"3","buyers":441,"share":0.12332214765100671},{"visit":4,"label":"4","buyers":265,"share":0.07410514541387024},{"visit":5,"label":"5","buyers":152,"share":0.042505592841163314},{"visit":6,"label":"6+","buyers":212,"share":0.0592841163310962}]}},"experiments":[{"id":"bags","name":"Bags product pages \u2192 add to cart","unit":"Bags product views","baseline":0.09939260077305356,"weekly_units":413.3804347826087,"target_lift":0.01,"why_target":"+1 point, the lift the memo's sizing used","mde_by_weeks":{"2":0.06594462424153205,"4":0.045052840865056384,"8":0.031063868841404958,"13":0.02404433739098592,"26":0.0167577015470164},"weeks_for_target":71.0019345849269,"verdict":"not testable at this traffic","cart_to_purchase_user":null},{"id":"sitewide","name":"All product pages \u2192 add to cart (site-wide test)","unit":"sessions that view a product","baseline":0.19700077901843677,"weekly_units":5860.217391304348,"target_lift":0.01,"why_target":"+1 point on every product page","mde_by_weeks":{"2":0.02098562891956292,"4":0.014756948136422603,"8":0.010393374615994837,"13":0.008136275901444072,"26":0.005740395040116794},"weeks_for_target":8.635532997842827,"verdict":"testable in a quarter","cart_to_purchase_user":null},{"id":"reminder","name":"Cart reminder \u2192 purchase (shoppers who leave without buying)","unit":"carting users who left without buying","baseline":0.07371717658395567,"weekly_units":818.5070422535211,"target_lift":0.02,"why_target":"+2 points of carts recovered, a typical cart-email effect size to plan around","mde_by_weeks":{"2":0.04036603060579255,"4":0.027667566690465474,"8":0.01912899162925106,"13":0.014829455851540019,"26":0.010353531375539649},"weeks_for_target":7.3529083548538665,"verdict":"testable in a quarter","cart_to_purchase_user":0.21973591371837517},{"id":"paid","name":"Paid search holdout \u2192 conversion","unit":"paid-search sessions","baseline":0.009796388782174413,"weekly_units":1188.3260869565217,"target_lift":-0.003,"why_target":"a 0.3-point drop if paid traffic is switched off (is it really driving sales?)","mde_by_weeks":{"2":0.008522890343211213,"4":0.006541991684146538,"8":0.004905877595059625,"13":0.0039686355982280225,"26":0.002899963383849405},"weeks_for_target":24.15042434722133,"verdict":"testable in half a year","cart_to_purchase_user":null}],"weeks_in_data":13.142857142857142,"device_sentence":"Mobile (1.39%) and desktop (1.32%) convert at practically the same rate (p = 0.05): device is not where buyers are lost."}</script>
+<script>
+const R = JSON.parse(document.getElementById("data").textContent);
+const NS = "http://www.w3.org/2000/svg", tip = document.getElementById("tip");
+const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const tx = (p, x, y, s, a = {}) => { const t = el("text", Object.assign({x, y, "font-size": 11}, a), p); t.textContent = s; return t; };
+const fmt = n => Number(n).toLocaleString("en-US");
+const pct = (x, d = 1) => (100 * x).toFixed(d) + "%";
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function show(e, rows) { tip.replaceChildren(); rows.forEach(([c, s]) => { const d = document.createElement("div"); if (c) d.className = c;
+  d.textContent = s; tip.appendChild(d); }); tip.style.display = "block"; const r = tip.getBoundingClientRect();
+  let x = e.clientX + 14, y = e.clientY + 14; if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14;
+  if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 14; tip.style.left = x + "px"; tip.style.top = y + "px"; }
+const hide = () => tip.style.display = "none";
+// never lay out narrower than a phone, even if the page is measured while hidden (0 px)
+const width = id => Math.max(300, document.getElementById(id).parentElement.clientWidth - 36);
+
+let device = "all";
+function head() {
+  const o = R.overview;
+  document.getElementById("kicker").textContent = `Google Merchandise Store · ${o.first_day} – ${o.last_day}`;
+  document.getElementById("heroNum").textContent = pct(o.conversion, 2);
+  document.getElementById("heroText").textContent = `of ${fmt(o.sessions)} sessions ended in a purchase: ${fmt(o.purchasing_sessions)} buying sessions, ${"$" + fmt(Math.round(o.revenue_usd))} in revenue.`;
+  const tiles = [["Users", fmt(o.users)], ["Revenue per session", "$" + o.revenue_per_session.toFixed(2)],
+                 ["Average order (per buying session)", "$" + fmt(Math.round(o.aov))], ["Engaged sessions", pct(o.engagement_rate)]];
+  document.getElementById("tiles").replaceChildren(...tiles.map(([l, v]) => { const d = document.createElement("div"); d.className = "tile";
+    const a = document.createElement("div"); a.className = "label"; a.textContent = l; const b = document.createElement("div"); b.className = "value"; b.textContent = v;
+    d.append(a, b); return d; }));
+  const C = document.getElementById("devChips");
+  [["all", "All"], ["desktop", "Desktop"], ["mobile", "Mobile"], ["tablet", "Tablet"]].forEach(([k, lab]) => {
+    if (k !== "all" && !R.funnel_by_device[k]) return;
+    const b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.textContent = lab; b.dataset.k = k;
+    b.setAttribute("aria-pressed", String(k === device));
+    b.addEventListener("click", () => { device = k; C.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.k === k))); funnel(); });
+    C.appendChild(b); });
+}
+
+function funnel() {
+  const svg = document.getElementById("funnel"); svg.replaceChildren();
+  const F = device === "all" ? R.funnel : R.funnel_by_device[device];
+  const base = device === "all" ? R.overview.sessions : (R.device.find(d => d.segment === device) || {}).sessions;
+  const steps = [{step: "Sessions", closed: base, drop_off: 0, step_conversion: 1}, ...F];
+  const W = width("funnel"), narrow = W < 560, lw = narrow ? 104 : 150, rw = narrow ? 90 : 130, rh = 46, H = steps.length * rh + 26;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const X = v => (W - lw - rw) * Math.sqrt(v / base);        // sqrt scale so the late steps stay visible
+  if (narrow) {                      // phone: label line above each bar, numbers after it
+    const rh2 = 58; svg.setAttribute("viewBox", `0 0 ${W} ${steps.length * rh2 + 26}`);
+    const Xn = v => (W - 96) * Math.sqrt(v / base);
+    steps.forEach((s, i) => { const y = i * rh2 + 4, h = 20, bw = Math.max(3, Xn(s.closed));
+      tx(svg, 0, y + 10, s.step, {"font-size": 12, "font-weight": 600, style: "fill:var(--ink)"});
+      if (i > 0) tx(svg, W, y + 10, "−" + fmt(s.drop_off) + " (" + pct(1 - s.step_conversion, 0) + " lost)", {"text-anchor": "end", "font-size": 10.5, style: "fill:" + css("--s2")});
+      el("path", {d: `M0,${y + 18} h${bw - 4} a4,4 0 0 1 4,4 v${h - 8} a4,4 0 0 1 -4,4 h${-(bw - 4)} z`, fill: css("--s1"), "fill-opacity": i === 0 ? 0.35 : 1}, svg);
+      tx(svg, bw + 6, y + 18 + h / 2, fmt(s.closed) + " · " + pct(s.closed / base, 2), {"dominant-baseline": "central", "font-size": 11, style: "fill:var(--ink);font-variant-numeric:tabular-nums"});
+      const hit = el("rect", {x: 0, y, width: W, height: rh2, fill: "transparent"}, svg);
+      hit.addEventListener("pointermove", e => show(e, [["v", fmt(s.closed) + " sessions"], ["s", s.step]])); hit.addEventListener("pointerleave", hide); });
+    tx(svg, 0, steps.length * rh2 + 20, "bar length: square-root scale", {"font-size": 9.5, style: "fill:var(--muted)"});
+    return;
+  }
+  steps.forEach((s, i) => { const y = i * rh + 6, h = 26, bw = Math.max(3, X(s.closed));
+    tx(svg, lw - 10, y + h / 2, s.step, {"text-anchor": "end", "dominant-baseline": "central", "font-size": narrow ? 11 : 13, style: "fill:var(--ink)"});
+    el("path", {d: `M${lw},${y} h${bw - 4} a4,4 0 0 1 4,4 v${h - 8} a4,4 0 0 1 -4,4 h${-(bw - 4)} z`, fill: css("--s1"), "fill-opacity": i === 0 ? 0.35 : 1}, svg);
+    tx(svg, lw + bw + 8, y + h / 2 - 7, fmt(s.closed), {"dominant-baseline": "central", "font-size": 13, "font-weight": 650, style: "fill:var(--ink);font-variant-numeric:tabular-nums"});
+    tx(svg, lw + bw + 8, y + h / 2 + 9, pct(s.closed / base, 2) + " of sessions", {"dominant-baseline": "central", "font-size": 10.5});
+    if (i > 0) tx(svg, W, y + h / 2, "−" + fmt(s.drop_off) + "  (" + pct(1 - s.step_conversion, 0) + " lost)", {"text-anchor": "end", "dominant-baseline": "central", "font-size": 11, style: "fill:" + css("--s2")});
+    const hit = el("rect", {x: 0, y: y - 6, width: W, height: rh, fill: "transparent"}, svg);
+    hit.addEventListener("pointermove", e => show(e, [["v", fmt(s.closed) + " sessions"], ["s", s.step],
+      ["s", i ? pct(s.step_conversion) + " of the previous step continued" : "all sessions" + (device === "all" ? "" : " on " + device)]]));
+    hit.addEventListener("pointerleave", hide); });
+  tx(svg, lw, H - 6, "bar length: square-root scale, so the small final steps stay visible", {"font-size": 9.5, style: "fill:var(--muted)"});
+}
+
+function segChart(id, rows, label = r => r.segment) {
+  const svg = document.getElementById(id); svg.replaceChildren();
+  const W = width(id), rh = 30, top = 4, H = top + rows.length * rh + 22;
+  const probe = tx(svg, 0, 0, "", {"font-size": 12}); let longest = 0;
+  rows.forEach(r => { probe.textContent = label(r); longest = Math.max(longest, probe.getBBox().width); }); probe.remove();
+  const lw = Math.min(W * 0.48, longest + 14);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const max = Math.max(...rows.map(r => r.ci[1])) * 1.08 || 0.01, X = v => lw + (W - lw - 50) * v / max;
+  const plotW = W - lw - 50;
+  const step = [0.0025, 0.005, 0.01, 0.02, 0.05, 0.1].find(s => plotW * s / max >= 46) || 0.1;
+  for (let v = 0; v <= max; v += step) { el("line", {x1: X(v), x2: X(v), y1: top, y2: top + rows.length * rh, stroke: css(v ? "--grid" : "--axis")}, svg);
+    tx(svg, X(v), H - 4, pct(v, step < 0.005 ? 2 : 1), {"text-anchor": "middle", "font-size": 9.5, style: "fill:var(--muted)"}); }
+  rows.forEach((r, i) => { const y = top + i * rh + rh / 2;
+    tx(svg, lw - 8, y, label(r), {"text-anchor": "end", "dominant-baseline": "central", "font-size": 12, style: "fill:var(--ink)"});
+    el("line", {x1: X(r.ci[0]), x2: X(r.ci[1]), y1: y, y2: y, stroke: css("--s1"), "stroke-width": 2, "stroke-linecap": "round"}, svg);
+    el("circle", {cx: X(r.conversion), cy: y, r: 5, fill: css("--s1"), stroke: css("--surface"), "stroke-width": 2}, svg);
+    tx(svg, X(r.ci[1]) + 6, y, pct(r.conversion, 2), {"dominant-baseline": "central", "font-size": 11, style: "font-variant-numeric:tabular-nums"});
+    const hit = el("rect", {x: 0, y: y - rh / 2, width: W, height: rh, fill: "transparent"}, svg);
+    hit.addEventListener("pointermove", e => show(e, [["v", pct(r.conversion, 2) + " convert"], ["s", label(r) + " · " + fmt(r.sessions) + " sessions"],
+      ["s", "95% CI " + pct(r.ci[0], 2) + " – " + pct(r.ci[1], 2)], ["s", "$" + r.revenue_per_session.toFixed(2) + " revenue per session"]]));
+    hit.addEventListener("pointerleave", hide); });
+}
+
+function daily(id, key, fmtv, label) {
+  const svg = document.getElementById(id); svg.replaceChildren();
+  const D = R.daily, W = width(id), H = 186, l = 48, r = 10, t = 34, b = 22;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const max = Math.max(...D.map(d => d[key])) * 1.1, X = i => l + i * (W - l - r) / (D.length - 1), Y = v => t + (1 - v / max) * (H - t - b);
+  for (let k = 0; k <= 3; k++) { const v = max * k / 3; el("line", {x1: l, x2: W - r, y1: Y(v), y2: Y(v), stroke: css(k ? "--grid" : "--axis")}, svg);
+    tx(svg, l - 6, Y(v), fmtv(v), {"text-anchor": "end", "dominant-baseline": "central", "font-size": 10, style: "font-variant-numeric:tabular-nums"}); }
+  tx(svg, l, 12, label, {"font-size": 11, "font-weight": 650, style: "fill:var(--ink)"});
+  D.forEach((d, i) => { if (d.day.endsWith("-01")) tx(svg, Math.max(X(i), l + 12), H - 6, new Date(d.day + "T00:00:00").toLocaleDateString("en-GB", {month: "short"}), {"text-anchor": "middle", "font-size": 10}); });
+  el("path", {d: D.map((d, i) => (i ? "L" : "M") + X(i) + "," + Y(d[key])).join(""), fill: "none", stroke: css("--s1"), "stroke-width": 2, "stroke-linejoin": "round"}, svg);
+  let nEv = 0;
+  D.forEach((d, i) => { if (!d.event) return;
+    el("line", {x1: X(i), x2: X(i), y1: t, y2: H - b, stroke: css("--axis")}, svg);
+    el("circle", {cx: X(i), cy: Y(d[key]), r: 4, fill: css("--s1"), stroke: css("--surface"), "stroke-width": 2}, svg);
+    if (id === "dailySessions") { nEv += 1; tx(svg, X(i) + 4, t - 6 + (nEv % 2 === 0 ? 15 : 0), d.event, {"font-size": 10, style: "fill:var(--ink)"}); } });
+  const cross = el("line", {y1: t, y2: H - b, stroke: css("--axis"), visibility: "hidden"}, svg);
+  const hit = el("rect", {x: l, y: t, width: W - l - r, height: H - t - b, fill: "transparent"}, svg);
+  hit.addEventListener("pointermove", e => { const rc = svg.getBoundingClientRect(), x = (e.clientX - rc.left) * W / rc.width;
+    const i = Math.max(0, Math.min(D.length - 1, Math.round((x - l) / ((W - l - r) / (D.length - 1))))); const d = D[i];
+    cross.setAttribute("x1", X(i)); cross.setAttribute("x2", X(i)); cross.setAttribute("visibility", "visible");
+    show(e, [["s", d.day + (d.event ? " · " + d.event : "")], ["v", fmt(d.sessions) + " sessions"], ["s", pct(d.conversion, 2) + " converted · $" + fmt(Math.round(d.revenue_usd))]]); });
+  hit.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); hide(); });
+}
+
+// whichever of white / near-black has more contrast on this fill (WCAG relative luminance)
+function bestInk(hex) {
+  const c = hex.replace("#", ""), ch = [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16) / 255)
+    .map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+  const L = 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+  return (1.05 / (L + 0.05)) >= ((L + 0.05) / (0.0033 + 0.05)) ? "#ffffff" : "#0b0b0b";
+}
+const BINS = [[0.005, "--q1", "under 0.5%"], [0.01, "--q2", "0.5–1%"], [0.02, "--q3", "1–2%"], [0.04, "--q4", "2–4%"], [0.08, "--q5", "4–8%"], [0.16, "--q6", "8–16%"], [1.01, "--q7", "16%+"]];
+function cohorts() {
+  const svg = document.getElementById("cohorts"); svg.replaceChildren();
+  const C = R.cohorts; if (!C.length) return;
+  const W = width("cohorts"), lw = 74, top = 20, rh = 24, n = C[0].retention.length, cw = (W - lw) / n, H = top + C.length * rh + 4;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  for (let k = 0; k < n; k++) tx(svg, lw + k * cw + cw / 2, 12, "W" + k, {"text-anchor": "middle", "font-size": 10});
+  C.forEach((c, i) => { const y = top + i * rh;
+    tx(svg, lw - 6, y + rh / 2, c.cohort.slice(5), {"text-anchor": "end", "dominant-baseline": "central", "font-size": 10.5, style: "fill:var(--ink)"});
+    c.retention.forEach((v, k) => { if (v === null) return;
+      const bin = k === 0 ? null : BINS.find(b => v < b[0]); const fill = k === 0 ? css("--neutral") : css(bin[1]);
+      el("rect", {x: lw + k * cw + 1, y: y + 1, width: Math.max(1, cw - 2), height: rh - 2, rx: 3, fill}, svg);
+      if (cw > 34) tx(svg, lw + k * cw + cw / 2, y + rh / 2, k === 0 ? "100%" : pct(v), {"text-anchor": "middle", "dominant-baseline": "central",
+          "font-size": 9.5, style: "fill:" + bestInk(fill)});
+      const hit = el("rect", {x: lw + k * cw, y, width: cw, height: rh, fill: "transparent"}, svg);
+      hit.addEventListener("pointermove", e => show(e, [["v", pct(v, 2) + " came back"], ["s", "Week " + k + " after the week of " + c.cohort], ["s", fmt(c.users) + " new users in this cohort"]]));
+      hit.addEventListener("pointerleave", hide); }); });
+  const L = document.getElementById("cohortLegend"); L.replaceChildren(...BINS.map(([, v, s]) => { const sp = document.createElement("span"), i = document.createElement("i"); i.style.background = css(v); sp.append(i, document.createTextNode(s)); return sp; }));
+}
+
+function cats() {
+  const svg = document.getElementById("cats"); svg.replaceChildren();
+  const C = R.categories.filter(c => c.revenue_usd > 0), W = width("cats"), lw = Math.min(170, W * 0.42), rh = 26, H = C.length * rh + 6;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const max = Math.max(...C.map(c => c.revenue_usd), 1), X = v => (W - lw - 64) * v / max;
+  C.forEach((c, i) => { const y = i * rh + 4, h = 18, bw = Math.max(2, X(c.revenue_usd));
+    tx(svg, lw - 8, y + h / 2, c.category, {"text-anchor": "end", "dominant-baseline": "central", "font-size": 12, style: "fill:var(--ink)"});
+    el("path", {d: `M${lw},${y} h${bw - 4} a4,4 0 0 1 4,4 v${h - 8} a4,4 0 0 1 -4,4 h${-(bw - 4)} z`, fill: css("--s1")}, svg);
+    tx(svg, lw + bw + 6, y + h / 2, "$" + fmt(Math.round(c.revenue_usd)), {"dominant-baseline": "central", "font-size": 11, style: "font-variant-numeric:tabular-nums"});
+    const hit = el("rect", {x: 0, y: y - 2, width: W, height: rh, fill: "transparent"}, svg);
+    hit.addEventListener("pointermove", e => show(e, [["v", "$" + fmt(Math.round(c.revenue_usd))], ["s", c.category], ["s", fmt(c.units) + " units · " + fmt(c.views) + " product views"],
+      ["s", c.cart_per_view === null ? "" : pct(c.cart_per_view) + " of views led to an add-to-cart"]])); hit.addEventListener("pointerleave", hide); });
+}
+
+function callouts() {
+  const m = R.mobile_vs_desktop, el2 = document.getElementById("mobileCallout");
+  el2.textContent = R.device_sentence || "";
+  const q = R.quality, Q = document.getElementById("quality"); Q.replaceChildren();
+  [`${pct(q.purchases_without_add_to_cart_share, 0)} of purchases happen in a session with no add-to-cart: the shopper built the cart on an earlier visit. A one-visit funnel can't see that, so its last steps look smaller than real buying.`,
+   `Category names differ between "viewed" and "purchased" events in this sample, so view-to-cart rates are only shown where a category has real view counts.`,
+   `${pct(q.unknown_channel_share)} of sessions have a channel Google obfuscated in this public sample.`,
+   `Channel is the visitor's first-ever source, not the source of each visit.`,
+   `Segment differences are observations, not experiments: test before acting on them.`].forEach(s => { const p = document.createElement("p"); p.style.margin = "0 0 6px"; p.textContent = "• " + s; Q.appendChild(p); });
+}
+
+function tables() {
+  const T = document.getElementById("tables"); T.replaceChildren();
+  const mk = (title, head, rows) => { const h = document.createElement("h3"); h.textContent = title; h.style.fontSize = "15px"; T.appendChild(h);
+    const t = document.createElement("table"), tr = document.createElement("tr"); head.forEach(x => { const th = document.createElement("th"); th.textContent = x; tr.appendChild(th); }); t.appendChild(tr);
+    rows.forEach(r => { const row = document.createElement("tr"); r.forEach(v => { const td = document.createElement("td"); td.textContent = v; row.appendChild(td); }); t.appendChild(row); }); T.appendChild(t); };
+  mk("Funnel", ["Step", "Sessions", "From previous", "Lost"], R.funnel.map(s => [s.step, fmt(s.closed), pct(s.step_conversion), fmt(s.drop_off)]));
+  const seg = r => [r.segment, fmt(r.sessions), pct(r.conversion, 2), pct(r.ci[0], 2) + " – " + pct(r.ci[1], 2), "$" + r.revenue_per_session.toFixed(2)];
+  const sh = ["Segment", "Sessions", "Conversion", "95% CI", "Revenue/session"];
+  mk("Device", sh, R.device.map(seg)); mk("Channel", sh, R.channel.map(seg)); mk("New vs returning", sh, R.new_vs_returning.map(seg)); mk("Countries", sh, R.country.map(seg));
+  mk("Retention", ["Cohort", "Users", ...R.cohorts[0]?.retention.map((_, k) => "W" + k) || []], R.cohorts.map(c => [c.cohort, fmt(c.users), ...c.retention.map(v => v === null ? "" : pct(v))]));
+  mk("Categories", ["Category", "Views", "Add-to-carts", "Units", "Revenue"], R.categories.map(c => [c.category, fmt(c.views), fmt(c.add_to_carts), fmt(c.units), "$" + fmt(Math.round(c.revenue_usd))]));
+}
+
+// ---------------------------------------------------------------- per visit vs per shopper
+function vsChart() {
+  const svg = document.getElementById("vsChart"); svg.replaceChildren();
+  const c = R.journeys.session_vs_user.cart_to_purchase, W = width("vsChart"), H = 150, lw = 112, rh = 54;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const rows = [["Per visit (usual)", c.per_session, css("--muted")], ["Per shopper", c.per_user, css("--s1")]];
+  const max = Math.max(c.per_user, c.per_session) * 1.25, X = v => (W - lw - 70) * v / max;
+  rows.forEach(([lab, v, col], i) => { const y = 14 + i * rh, h = 30, bw = X(v);
+    tx(svg, lw - 10, y + h / 2, lab, {"text-anchor": "end", "dominant-baseline": "central", "font-size": 13, style: "fill:var(--ink)"});
+    el("path", {d: `M${lw},${y} h${bw - 4} a4,4 0 0 1 4,4 v${h - 8} a4,4 0 0 1 -4,4 h${-(bw - 4)} z`, fill: col}, svg);
+    tx(svg, lw + bw + 8, y + h / 2, pct(v), {"dominant-baseline": "central", "font-size": 20, "font-weight": 700, style: "fill:var(--ink)"}); });
+  tx(svg, lw, H - 4, "share of carts that end in a purchase", {"font-size": 10, style: "fill:var(--muted)"});
+  document.getElementById("vsCallout").textContent =
+    `${fmt(c.bought_later_visit)} of ${fmt(c.buying_users)} buyers (${pct(c.bought_later_visit / c.buying_users, 0)}) came back on a later visit to buy. ` +
+    `A per-visit funnel counts every one of them as an abandoned cart, so it understates cart conversion by ${pct(c.understatement_relative, 0)}.`;
+}
+
+function visits() {
+  const svg = document.getElementById("visits"); svg.replaceChildren();
+  const D = R.journeys.visits_to_purchase.distribution, W = width("visits"), H = 170, b = 34, t = 22;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const bw = W / D.length, max = Math.max(...D.map(d => d.share));
+  D.forEach((d, i) => { const h = (H - t - b) * d.share / max, x = i * bw;
+    el("path", {d: `M${x + 6},${H - b} v${-(h - 4)} a4,4 0 0 1 4,-4 h${bw - 20} a4,4 0 0 1 4,4 v${h - 4} z`, fill: css("--s1")}, svg);
+    tx(svg, x + bw / 2, H - b - h - 6, pct(d.share, 0), {"text-anchor": "middle", "font-size": 11, style: "fill:var(--ink)"});
+    tx(svg, x + bw / 2, H - b + 14, d.label, {"text-anchor": "middle", "font-size": 11});
+    const hit = el("rect", {x, y: t, width: bw, height: H - t - b, fill: "transparent"}, svg);
+    hit.addEventListener("pointermove", e => show(e, [["v", fmt(d.buyers) + " buyers"], ["s", "first purchase on visit " + d.label]])); hit.addEventListener("pointerleave", hide); });
+  el("line", {x1: 0, x2: W, y1: H - b, y2: H - b, stroke: css("--axis")}, svg);
+  tx(svg, W / 2, H - 4, "visit number", {"text-anchor": "middle", "font-size": 10, style: "fill:var(--muted)"});
+}
+
+// ---------------------------------------------------------------- reminder timing
+function hoursLabel(h) { return h < 24 ? h + " hours" : (h / 24) + (h === 24 ? " day" : " days"); }
+function curve() {
+  const svg = document.getElementById("curve"); svg.replaceChildren();
+  const rc = R.journeys.return_curve, Hs = rc.hours, S = rc.share_of_eventual_returners;
+  const k = +document.getElementById("remind").value, W = width("curve"), H = 200, l = 44, r = 14, t = 12, b = 30;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const X = i => l + i * (W - l - r) / (Hs.length - 1), Y = v => t + (1 - v) * (H - t - b);   // equal spacing per step
+  [0, 0.25, 0.5, 0.75, 1].forEach(v => { el("line", {x1: l, x2: W - r, y1: Y(v), y2: Y(v), stroke: css(v ? "--grid" : "--axis")}, svg);
+    tx(svg, l - 6, Y(v), pct(v, 0), {"text-anchor": "end", "dominant-baseline": "central", "font-size": 10}); });
+  Hs.forEach((h, i) => { if (W > 520 || i % 2 === 0) tx(svg, X(i), H - 10, h < 24 ? h + "h" : (h / 24) + "d", {"text-anchor": "middle", "font-size": 10}); });
+  el("path", {d: S.map((v, i) => (i ? "L" : "M") + X(i) + "," + Y(v)).join(" "), fill: "none", stroke: css("--s1"), "stroke-width": 2, "stroke-linejoin": "round"}, svg);
+  el("line", {x1: X(k), x2: X(k), y1: t, y2: H - b, stroke: css("--s2"), "stroke-width": 2}, svg);
+  el("circle", {cx: X(k), cy: Y(S[k]), r: 5, fill: css("--s2"), stroke: css("--surface"), "stroke-width": 2}, svg);
+  const ly = Y(S[k]) - 10 < t + 12 ? Y(S[k]) + 18 : Y(S[k]) - 10;   // near the top: put the label below the point
+  tx(svg, Math.min(X(k) + 8, W - 120), ly, pct(S[k], 0) + " already back", {"font-size": 11, "font-weight": 650, style: "fill:var(--ink)"});
+  document.getElementById("remindLabel").textContent = hoursLabel(Hs[k]);
+  document.getElementById("remindCallout").textContent =
+    `At ${hoursLabel(Hs[k])}, ${pct(S[k], 0)} of the shoppers who will come back have already returned on their own, so a reminder then ` +
+    `won't take credit for their purchases. The other ${pct(1 - S[k], 0)} of returners, and every shopper who would never come back ` +
+    `(${pct(1 - rc.bought_by[rc.bought_by.length - 1], 0)} of all open carts), can still be reached.`;
+}
+
+// ---------------------------------------------------------------- experiment power (same formula as ga4/experiments.py)
+const ZA = 1.959964, ZB = 0.841621;
+function nPerArm(p1, p2) { const pb = (p1 + p2) / 2, a = ZA * Math.sqrt(2 * pb * (1 - pb)), b = ZB * Math.sqrt(p1 * (1 - p1) + p2 * (1 - p2)); return (a + b) ** 2 / (p2 - p1) ** 2; }
+function mdeJS(p, n, up) { let lo = 1e-6, hi = up ? 1 - p - 1e-9 : p - 1e-9; if (nPerArm(p, up ? p + hi : p - hi) > n) return NaN;
+  for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (nPerArm(p, up ? p + m : p - m) <= n) hi = m; else lo = m; } return hi; }
+let testId = null;
+function testChips() {
+  const C = document.getElementById("testChips");
+  R.experiments.forEach((e, i) => { const b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.dataset.id = e.id;
+    b.textContent = {bags: "Bags pages", sitewide: "All product pages", reminder: "Cart reminder", paid: "Paid search holdout"}[e.id] || e.id;
+    b.addEventListener("click", () => { testId = e.id; C.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.id === e.id))); power(); });
+    C.appendChild(b); if (i === 0) testId = e.id; });
+  C.querySelector(".chip").setAttribute("aria-pressed", "true");
+}
+function power() {
+  const svg = document.getElementById("power"); svg.replaceChildren();
+  const e = R.experiments.find(x => x.id === testId), wk = +document.getElementById("weeks").value, up = e.target_lift >= 0;
+  const W = width("power"), H = 200, l = 50, r = 14, t = 12, b = 30;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const pts = []; for (let w = 1; w <= 26; w++) pts.push([w, mdeJS(e.baseline, e.weekly_units * w / 2, up)]);
+  const finite = pts.filter(p => p[1] === p[1]).map(p => p[1]), target = Math.abs(e.target_lift);
+  const max = Math.max(target * 1.4, ...(finite.length ? [Math.min(Math.max(...finite), target * 6)] : [target * 2]));
+  const X = w => l + (w - 1) * (W - l - r) / 25, Y = v => t + (1 - Math.min(v, max) / max) * (H - t - b);
+  for (let k = 0; k <= 4; k++) { const v = max * k / 4; el("line", {x1: l, x2: W - r, y1: Y(v), y2: Y(v), stroke: css(k ? "--grid" : "--axis")}, svg);
+    tx(svg, l - 6, Y(v), (100 * v).toFixed(1) + " pts", {"text-anchor": "end", "dominant-baseline": "central", "font-size": 10}); }
+  [1, 4, 8, 13, 26].forEach(w => tx(svg, X(w), H - 10, w + "w", {"text-anchor": "middle", "font-size": 10}));
+  el("line", {x1: l, x2: W - r, y1: Y(target), y2: Y(target), stroke: css("--s2"), "stroke-width": 2}, svg);
+  tx(svg, W - r, Y(target) - 6, "the change we hope for: " + (100 * e.target_lift).toFixed(1) + " pts", {"text-anchor": "end", "font-size": 10.5, style: "fill:var(--ink)"});
+  const line = pts.filter(p => p[1] === p[1]);
+  if (line.length) el("path", {d: line.map((p, i) => (i ? "L" : "M") + X(p[0]) + "," + Y(p[1])).join(" "), fill: "none", stroke: css("--s1"), "stroke-width": 2}, svg);
+  const cur = mdeJS(e.baseline, e.weekly_units * wk / 2, up);
+  if (cur === cur) el("circle", {cx: X(wk), cy: Y(cur), r: 5, fill: css("--s1"), stroke: css("--surface"), "stroke-width": 2}, svg);
+  document.getElementById("weeksLabel").textContent = wk + (wk === 1 ? " week" : " weeks");
+  const ok = cur === cur && cur <= target;
+  document.getElementById("powerCallout").textContent = `${e.name}: baseline ${pct(e.baseline, 2)}, about ${fmt(Math.round(e.weekly_units))} ${e.unit} a week. ` +
+    (cur === cur ? `A ${wk}-week test can detect a change of ${(100 * cur).toFixed(1)} points or more. ` : `A ${wk}-week test can't detect any realistic change. `) +
+    (ok ? `That covers the ${(100 * target).toFixed(1)}-point change we hope for, so the test is worth running.`
+        : `The hoped-for ${(100 * target).toFixed(1)}-point change is smaller than that: it needs about ${e.weeks_for_target.toFixed(0)} weeks (${e.verdict}).`);
+}
+
+function render() { vsChart(); visits(); curve(); power(); funnel(); segChart("segDevice", R.device); segChart("segNew", R.new_vs_returning); segChart("segChannel", R.channel);
+  segChart("segCountry", R.country); daily("dailySessions", "sessions", v => fmt(Math.round(v)), "Sessions per day");
+  daily("dailyConv", "conversion", v => pct(v, 1), "Share of sessions that purchased"); cohorts(); cats(); }
+head(); testChips(); callouts(); tables(); render();
+document.getElementById("remind").addEventListener("input", curve);
+document.getElementById("weeks").addEventListener("input", power);
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 120); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+</script></body></html>

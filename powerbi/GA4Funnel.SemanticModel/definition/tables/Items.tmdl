@@ -1,0 +1,59 @@
+table Items
+	lineageTag: c1040e78-ca4b-5b02-bd02-75c5e88f7a27
+
+	measure 'Category Revenue' = CALCULATE(SUM(Items[revenue_usd]), Items[event_name] = "purchase")
+		formatString: \$#,0
+		lineageTag: 3dad6ef7-e2cd-5618-982c-018718bf3d82
+
+	column day
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 39c16159-3bbf-51a2-b59b-4f126fdbc852
+		summarizeBy: none
+		sourceColumn: day
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column event_name
+		dataType: string
+		lineageTag: d750103a-d839-5978-994d-cabc33c84b46
+		summarizeBy: none
+		sourceColumn: event_name
+
+	column item_category
+		dataType: string
+		lineageTag: a7ecec31-e7bf-51ca-82f3-a893d568b63e
+		summarizeBy: none
+		sourceColumn: item_category
+
+	column item_events
+		dataType: int64
+		formatString: 0
+		lineageTag: fa4c5fa9-a17c-5ae4-96d8-6c318c0583d3
+		summarizeBy: sum
+		sourceColumn: item_events
+
+	column quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 34340b63-25a0-5695-b5ca-1b536ab33e8c
+		summarizeBy: sum
+		sourceColumn: quantity
+
+	column revenue_usd
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 433c7da0-1509-5aa3-8f4a-e0e24d9b24bd
+		summarizeBy: sum
+		sourceColumn: revenue_usd
+
+	partition Items = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "items.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"day", type date}, {"event_name", type text}, {"item_category", type text},
+				        {"item_events", Int64.Type}, {"quantity", Int64.Type}, {"revenue_usd", type number}})
+				in
+				    Typed
+

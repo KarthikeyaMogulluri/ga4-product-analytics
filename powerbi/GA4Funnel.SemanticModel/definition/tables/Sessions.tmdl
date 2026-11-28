@@ -1,0 +1,197 @@
+table Sessions
+	lineageTag: e47e5383-75c1-5146-b8a8-d89d49481b10
+
+	measure 'Session Count' = COUNTROWS(Sessions)
+		formatString: #,0
+		lineageTag: e53f1005-e025-5bf4-a60d-a037f33288cf
+
+	measure Users = DISTINCTCOUNT(Sessions[user_pseudo_id])
+		formatString: #,0
+		lineageTag: 2f17d609-4cd5-5357-84a9-2cf93202c0e1
+
+	measure 'Purchasing Sessions' = SUM(Sessions[purchased])
+		formatString: #,0
+		lineageTag: 5e4c0f26-459c-5d08-8699-42f8901e7973
+
+	measure 'Conversion Rate' = DIVIDE([Purchasing Sessions], [Session Count])
+		formatString: 0.00%
+		lineageTag: 5b1ab529-03a6-5222-8f50-e5643fba689c
+
+	measure 'Conversion CI Low' = VAR n = [Session Count] VAR p = DIVIDE([Purchasing Sessions], n) VAR z = 1.96 RETURN IF(n = 0, BLANK(), (p + z*z/(2*n) - z*SQRT(p*(1-p)/n + z*z/(4*n*n))) / (1 + z*z/n))
+		formatString: 0.00%
+		lineageTag: 6da7e2ab-f50d-5aeb-9d48-43b53a584b0a
+
+	measure 'Conversion CI High' = VAR n = [Session Count] VAR p = DIVIDE([Purchasing Sessions], n) VAR z = 1.96 RETURN IF(n = 0, BLANK(), (p + z*z/(2*n) + z*SQRT(p*(1-p)/n + z*z/(4*n*n))) / (1 + z*z/n))
+		formatString: 0.00%
+		lineageTag: d6bb571e-4620-5887-ae18-d05aebce6351
+
+	measure Revenue = SUM(Sessions[revenue_usd])
+		formatString: \$#,0
+		lineageTag: 9e90ecad-0ea1-54f7-a5a1-b8c8d9bff525
+
+	measure 'Revenue per Session' = DIVIDE([Revenue], [Session Count])
+		formatString: \$#,0.00
+		lineageTag: af3dd497-f2b6-5aa5-8a9d-c4b74906b83b
+
+	measure 'Average Order' = DIVIDE([Revenue], [Purchasing Sessions])
+		formatString: \$#,0.00
+		lineageTag: b9659416-9c02-5596-ac15-b8735134c854
+
+	measure 'Engagement Rate' = AVERAGE(Sessions[engaged])
+		formatString: 0.0%
+		lineageTag: 1b0158db-57b6-5b4e-9e5e-fcdb3f5061fe
+
+	measure 'Viewed Product' = SUM(Sessions[viewed_item])
+		formatString: #,0
+		lineageTag: e70e3c36-e035-5b55-a8c9-b2e916746068
+
+	measure 'Added to Cart (closed)' = SUMX(Sessions, Sessions[viewed_item] * Sessions[added_to_cart])
+		formatString: #,0
+		lineageTag: af5d4bec-8f16-5a90-b58c-c15956ad2878
+
+	measure 'Began Checkout (closed)' = SUMX(Sessions, Sessions[viewed_item] * Sessions[added_to_cart] * Sessions[began_checkout])
+		formatString: #,0
+		lineageTag: 5c4c1f0a-8672-5b3e-aacb-adbb92d128ab
+
+	measure 'Entered Payment (closed)' = SUMX(Sessions, Sessions[viewed_item] * Sessions[added_to_cart] * Sessions[began_checkout] * Sessions[added_payment])
+		formatString: #,0
+		lineageTag: a00db3e0-79f2-5f11-8814-d567f867a24e
+
+	measure 'Purchased (closed)' = SUMX(Sessions, Sessions[viewed_item] * Sessions[added_to_cart] * Sessions[began_checkout] * Sessions[added_payment] * Sessions[purchased])
+		formatString: #,0
+		lineageTag: b7f0b525-be8c-5a6b-a419-7a401ffe79fb
+
+	measure 'Funnel Sessions' = SWITCH(SELECTEDVALUE('Funnel Steps'[Order]), 1, [Session Count], 2, [Viewed Product], 3, [Added to Cart (closed)], 4, [Began Checkout (closed)], 5, [Entered Payment (closed)], 6, [Purchased (closed)])
+		formatString: #,0
+		lineageTag: 1b1c713f-92b3-58b2-9206-01e551fb2bbe
+
+	column user_pseudo_id
+		dataType: string
+		lineageTag: 447fa4c7-20ef-56b0-ba8a-a2dd63f671a7
+		summarizeBy: none
+		sourceColumn: user_pseudo_id
+
+	column session_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 607592d2-b8a0-575a-8c6a-26a6eda89e16
+		summarizeBy: none
+		sourceColumn: session_id
+
+	column session_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 6f278b8b-7209-5828-8529-63cff90939ff
+		summarizeBy: none
+		sourceColumn: session_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column session_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 8f59b296-1ddf-5022-8274-fd8d8504a7a3
+		summarizeBy: none
+		sourceColumn: session_number
+
+	column device
+		dataType: string
+		lineageTag: f5c2a3f1-5f4c-5e85-9da5-329f5d828975
+		summarizeBy: none
+		sourceColumn: device
+
+	column country
+		dataType: string
+		lineageTag: cc7e1273-0f30-5043-a0c5-3ec5bb8eed6b
+		summarizeBy: none
+		sourceColumn: country
+
+	column first_medium
+		dataType: string
+		lineageTag: a2ba1e35-2641-5545-ad5d-745b576d7da5
+		summarizeBy: none
+		sourceColumn: first_medium
+
+	column engaged
+		dataType: int64
+		formatString: 0
+		lineageTag: 45c1e27a-05e3-55df-a965-d1e55be9fde9
+		summarizeBy: sum
+		sourceColumn: engaged
+
+	column viewed_item
+		dataType: int64
+		formatString: 0
+		lineageTag: eeb2c257-6ecd-5a99-8899-bf8aaa96eebf
+		summarizeBy: sum
+		sourceColumn: viewed_item
+
+	column added_to_cart
+		dataType: int64
+		formatString: 0
+		lineageTag: 3e109697-e692-50a3-98ff-bf5bc2198b22
+		summarizeBy: sum
+		sourceColumn: added_to_cart
+
+	column began_checkout
+		dataType: int64
+		formatString: 0
+		lineageTag: 37e324ef-6d2a-5895-8b70-7869dc44c9c4
+		summarizeBy: sum
+		sourceColumn: began_checkout
+
+	column added_payment
+		dataType: int64
+		formatString: 0
+		lineageTag: a5db9bb3-40be-5a07-aa80-13bef1f290bb
+		summarizeBy: sum
+		sourceColumn: added_payment
+
+	column purchased
+		dataType: int64
+		formatString: 0
+		lineageTag: 6f3d56cc-d0c8-54cf-a9c6-a62afaa4ac1c
+		summarizeBy: sum
+		sourceColumn: purchased
+
+	column revenue_usd
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 4f2a0f0b-8838-5764-a1ee-bf0108d76c13
+		summarizeBy: sum
+		sourceColumn: revenue_usd
+
+	column channel
+		dataType: string
+		lineageTag: db82faf9-8190-5188-9c73-aee237d41475
+		summarizeBy: none
+		sourceColumn: channel
+
+	column visitor_type
+		dataType: string
+		lineageTag: f4637f45-7b69-58e9-8bb5-d0315acc59ff
+		summarizeBy: none
+		sourceColumn: visitor_type
+
+	partition Sessions = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "sessions.parquet")),
+				    Kept = Table.SelectColumns(Source, {"user_pseudo_id", "session_id", "session_date", "session_number", "device", "country",
+				        "first_medium", "engaged", "viewed_item", "added_to_cart", "began_checkout", "added_payment", "purchased", "revenue_usd"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"user_pseudo_id", type text}, {"session_id", Int64.Type}, {"session_date", type date},
+				        {"session_number", Int64.Type}, {"device", type text}, {"country", type text}, {"first_medium", type text}, {"engaged", Int64.Type},
+				        {"viewed_item", Int64.Type}, {"added_to_cart", Int64.Type}, {"began_checkout", Int64.Type}, {"added_payment", Int64.Type},
+				        {"purchased", Int64.Type}, {"revenue_usd", type number}}),
+				    Channel = Table.AddColumn(Typed, "channel", each
+				        if [first_medium] = "organic" then "Organic search"
+				        else if List.Contains({"cpc", "ppc", "paidsearch"}, [first_medium]) then "Paid search"
+				        else if [first_medium] = "referral" then "Referral"
+				        else if [first_medium] = "(none)" then "Direct"
+				        else if [first_medium] = null or List.Contains({"<Other>", "(data deleted)"}, [first_medium]) then "Unknown (obfuscated)"
+				        else "Other", type text),
+				    Visitor = Table.AddColumn(Channel, "visitor_type", each if [session_number] = 1 then "New users" else "Returning users", type text)
+				in
+				    Visitor
+
